@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InstaClone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000;
+            color: #fff;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .story-gradient {
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2397 75%, #ad38e7 100%);
+        }
+
+        .like-animation {
+            animation: heart-pop 0.45s cubic-bezier(0.17, 0.89, 0.32, 1.49);
+        }
+
+        @keyframes heart-pop {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .nav-item:active {
+            transform: scale(0.9);
+        }
+    </style>
+</head>
+<body class="bg-black text-white selection:bg-pink-500">
+
+    <!-- Top Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-black/80 backdrop-blur-md border-b border-gray-800 h-16 flex items-center justify-between px-4 md:px-8">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="showView('feed')">
+            <div class="w-8 h-8 bg-gradient-to-tr from-yellow-400 to-purple-600 rounded-lg flex items-center justify-center">
+                <i data-lucide="camera" class="w-5 h-5 text-white"></i>
+            </div>
+            <h1 class="text-xl font-bold tracking-tight hidden sm:block">InstaClone</h1>
+        </div>
+
+        <div class="hidden md:flex items-center bg-gray-900 rounded-lg px-3 py-1.5 w-64 border border-gray-800 focus-within:border-gray-600">
+            <i data-lucide="search" class="w-4 h-4 text-gray-400"></i>
+            <input type="text" placeholder="Search" class="bg-transparent border-none focus:ring-0 text-sm ml-2 w-full outline-none">
+        </div>
+
+        <div class="flex items-center gap-4 md:gap-6">
+            <button onclick="toggleTheme()">
+                <i data-lucide="moon"></i>
+                </button>
+            <button onclick="showView('feed')" class="nav-item transition-transform"><i data-lucide="home" class="w-6 h-6"></i></button>
+            <button onclick="toggleUploadModal()" class="nav-item transition-transform"><i data-lucide="plus-square" class="w-6 h-6"></i></button>
+            <button class="nav-item transition-transform relative">
+                <i data-lucide="heart" class="w-6 h-6"></i>
+                <span class="absolute -top-1 -right-1 bg-red-500 w-2 h-2 rounded-full"></span>
+            </button>
+            <button onclick="showView('profile')" class="nav-item transition-transform">
+                <div class="w-7 h-7 rounded-full overflow-hidden border border-gray-700">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Profile" id="nav-profile-img">
+                </div>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Wrapper -->
+    <main class="pt-20 pb-24 md:pb-8 max-w-2xl mx-auto px-4">
+        
+        <!-- FEED VIEW -->
+        <section id="feed-view" class="fade-in">
+            <!-- Stories -->
+            <div class="flex gap-4 overflow-x-auto no-scrollbar py-4 mb-4">
+                <div class="flex flex-col items-center gap-1 flex-shrink-0 cursor-pointer">
+                    <div class="w-16 h-16 rounded-full p-[2px] story-gradient">
+                        <div class="w-full h-full rounded-full bg-black p-[2px]">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" class="rounded-full">
+                        </div>
+                    </div>
+                    <span class="text-xs text-gray-400">Your Story</span>
+                </div>
+                <div id="stories-container" class="flex gap-4">
+                    <!-- Stories will be injected here -->
+                </div>
+            </div>
+
+            <!-- Feed Posts -->
+            <div id="posts-container" class="space-y-8">
+                <!-- Posts will be injected here -->
+            </div>
+        </section>
+
+        <!-- PROFILE VIEW (Hidden by default) -->
+        <section id="profile-view" class="hidden fade-in">
+            <div class="flex flex-col items-center md:flex-row md:items-start gap-8 mb-12">
+                <div class="w-24 h-24 md:w-40 md:h-40 rounded-full border-2 border-gray-800 p-1">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" class="rounded-full w-full h-full bg-gray-900">
+                </div>
+                <div class="flex-1 space-y-4 text-center md:text-left">
+                    <div class="flex flex-col md:flex-row md:items-center gap-4">
+                        <h2 class="text-xl font-semibold">felix_dev</h2>
+                        <div class="flex gap-2 justify-center">
+                            <button class="px-4 py-1.5 bg-gray-900 rounded-md text-sm font-medium hover:bg-gray-800">Edit Profile</button>
+                            <button class="p-1.5 bg-gray-900 rounded-md hover:bg-gray-800"><i data-lucide="settings" class="w-5 h-5"></i></button>
+                        </div>
+                    </div>
+                    <div class="flex justify-center md:justify-start gap-6">
+                        <span><b id="post-count">0</b> posts</span>
+                        <span><b>1.2k</b> followers</span>
+                        <span><b>450</b> following</span>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-sm">Felix</p>
+                        <p class="text-sm text-gray-400">Building the future of web 🚀 | Creative Developer</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8">
+                <div class="flex justify-center gap-12 mb-8">
+                    <button class="flex items-center gap-2 border-t border-white -mt-[33px] pt-4 text-sm font-semibold tracking-wider">
+                        <i data-lucide="grid" class="w-4 h-4"></i> POSTS
+                    </button>
+                    <button class="flex items-center gap-2 text-gray-500 text-sm font-semibold tracking-wider">
+                        <i data-lucide="clapperboard" class="w-4 h-4"></i> REELS
+                    </button>
+                    <button class="flex items-center gap-2 text-gray-500 text-sm font-semibold tracking-wider">
+                        <i data-lucide="user-square" class="w-4 h-4"></i> TAGGED
+                    </button>
+                </div>
+                <div id="profile-grid" class="grid grid-cols-3 gap-1 md:gap-4">
+                    <!-- Profile posts injected here -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Upload Modal -->
+    <div id="upload-modal" class="fixed inset-0 bg-black/90 z-[60] hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-zinc-900 border border-zinc-800 w-full max-w-lg rounded-xl overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between p-4 border-b border-zinc-800">
+                <button onclick="toggleUploadModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+                <h3 class="font-semibold">Create New Post</h3>
+                <button id="share-btn" class="text-blue-500 font-semibold disabled:opacity-50">Share</button>
+            </div>
+            <div class="p-8">
+                <label id="upload-label" class="flex flex-col items-center justify-center gap-4 cursor-pointer border-2 border-dashed border-zinc-700 rounded-xl py-12 hover:border-zinc-500 transition-colors">
+                    <i data-lucide="image" class="w-12 h-12 text-zinc-500"></i>
+                    <span class="text-zinc-400 font-medium">Select photo from device</span>
+                    <input type="file" id="file-input" class="hidden" accept="image/*">
+                </label>
+                <div id="preview-container" class="hidden space-y-4">
+                    <img id="upload-preview" class="w-full aspect-square object-cover rounded-lg">
+                    <textarea id="caption-input" placeholder="Write a caption..." class="w-full bg-transparent border-none focus:ring-0 text-white resize-none text-sm" rows="3"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Nav -->
+    <div class="fixed bottom-0 left-0 right-0 bg-black border-t border-zinc-800 md:hidden flex justify-around items-center py-3 z-50">
+        <button onclick="showView('feed')" class="nav-item"><i data-lucide="home" class="w-7 h-7"></i></button>
+        <button class="nav-item"><i data-lucide="search" class="w-7 h-7"></i></button>
+        <button onclick="toggleUploadModal()" class="nav-item"><i data-lucide="plus-square" class="w-7 h-7"></i></button>
+        <button class="nav-item"><i data-lucide="clapperboard" class="w-7 h-7"></i></button>
+        <button onclick="showView('profile')" class="nav-item">
+            <div class="w-7 h-7 rounded-full overflow-hidden border border-gray-700">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Profile">
+            </div>
+        </button>
+    </div>
+
+    <script>
+        // --- State Management ---
+        const savedPosts = JSON.parse(localStorage.getItem("posts")) || [];
+
+        const state = {
+            currentUser: {
+                username: 'felix_dev',
+                avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix'
+            },
+
+            posts: savedPosts.length ? savedPosts : [
+                {
+                    id: 1,
+                    user: 'sarah_clicks',
+                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah',
+                    image: 'https://images.unsplash.com/photo-1682687220742-aba13b6e50ba?auto=format&fit=crop&q=80&w=1000',
+                    likes: 124,
+                    caption: 'Chasing sunsets in the mountains 🏔️✨ #nature #adventure',
+                    comments: [{user: 'mike_t', text: 'Stunning shot!'}, {user: 'anna_w', text: 'Take me there!'}],
+                    isLiked: false
+                },
+                {
+                    id: 2,
+                    user: 'urban_explorer',
+                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Urban',
+                    image: 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&q=80&w=1000',
+                    likes: 89,
+                    caption: 'City lights and late night coffee. ☕️🌃',
+                    comments: [{user: 'jess_v', text: 'Which city is this?'}],
+                    isLiked: false
+                }
+            ],
+            stories: [
+                { user: 'traveler', seed: 'traveler' },
+                { user: 'chef_mike', seed: 'chef' },
+                { user: 'luna_art', seed: 'luna' },
+                { user: 'fitness_jo', seed: 'fitness' },
+                { user: 'tech_guru', seed: 'tech' },
+                { user: 'sunny_d', seed: 'sunny' }
+            ]
+        };
+
+        // --- View Controller ---
+        function showView(viewName) {
+            const feed = document.getElementById('feed-view');
+            const profile = document.getElementById('profile-view');
+            
+            if(viewName === 'feed') {
+                feed.classList.remove('hidden');
+                profile.classList.add('hidden');
+                window.scrollTo(0,0);
+            } else {
+                feed.classList.add('hidden');
+                profile.classList.remove('hidden');
+                window.scrollTo(0,0);
+                renderProfile();
+            }
+        }
+
+        // --- Render Logic ---
+        function init() {
+            lucide.createIcons();
+            renderStories();
+            renderPosts();
+        }
+
+        function renderStories() {
+            const container = document.getElementById('stories-container');
+            container.innerHTML = state.stories.map(s => `
+                <div class="flex flex-col items-center gap-1 flex-shrink-0 cursor-pointer">
+                    <div class="w-16 h-16 rounded-full p-[2px] story-gradient">
+                        <div class="w-full h-full rounded-full bg-black p-[2px]">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=${s.seed}" class="rounded-full">
+                        </div>
+                    </div>
+                    <span class="text-xs text-gray-400 max-w-[64px] truncate">${s.user}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderPosts() {
+            const container = document.getElementById('posts-container');
+            container.innerHTML = state.posts.map(post => `
+                <article class="bg-black border border-gray-900 md:rounded-lg overflow-hidden">
+                    <!-- Post Header -->
+                    <div class="flex items-center justify-between p-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full overflow-hidden border border-gray-800">
+                                <img src="${post.avatar}" alt="${post.user}">
+                            </div>
+                            <span class="text-sm font-semibold hover:underline cursor-pointer">${post.user}</span>
+                        </div>
+                        <button class="hover:text-gray-400"><i data-lucide="more-horizontal" class="w-5 h-5"></i></button>
+                    </div>
+
+                    <!-- Post Image -->
+                    <div class="relative aspect-square group bg-zinc-900 flex items-center justify-center overflow-hidden" ondblclick="handleLike(${post.id})">
+    <img src="${post.image}" class="w-full h-full object-cover">
+    
+    <div id="heart-anim-${post.id}" class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0">
+        <i data-lucide="heart" class="w-24 h-24 text-white fill-white"></i>
+    </div>
+</div>
+
+                    <!-- Actions -->
+                    <div class="p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-4">
+                                <button onclick="handleLike(${post.id})" class="transition-transform active:scale-125">
+                                    <i data-lucide="heart" class="w-6 h-6 ${post.isLiked ? 'fill-red-500 text-red-500' : ''}"></i>
+                                </button>
+                                <button onclick="focusComment(${post.id})"><i data-lucide="message-circle" class="w-6 h-6"></i></button>
+                                <button><i data-lucide="send" class="w-6 h-6"></i></button>
+                            </div>
+                            <button><i data-lucide="bookmark" class="w-6 h-6"></i></button>
+                        </div>
+                        <p class="text-sm font-semibold mb-1">${post.likes.toLocaleString()} likes</p>
+                        <p class="text-sm">
+                            <span class="font-semibold mr-2">${post.user}</span>
+                            <span class="text-gray-200">${post.caption}</span>
+                        </p>
+                        
+                        <!-- Comment Section -->
+                        <div class="mt-2 space-y-1">
+                            ${post.comments.length > 2 ? `<button class="text-xs text-gray-500">View all ${post.comments.length} comments</button>` : ''}
+                            ${post.comments.map(c => `
+                                <div class="text-xs">
+                                    <span class="font-semibold mr-1">${c.user}</span> ${c.text}
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <!-- New Comment Input -->
+                        <div class="mt-4 flex items-center border-t border-zinc-900 pt-3">
+                            <input type="text" id="comment-input-${post.id}" placeholder="Add a comment..." 
+                                class="bg-transparent text-sm w-full outline-none border-none focus:ring-0 placeholder-gray-600">
+                            <button onclick="addComment(${post.id})" class="text-blue-500 font-semibold text-xs ml-2 disabled:opacity-40">Post</button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderProfile() {
+            const grid = document.getElementById('profile-grid');
+            const myPosts = state.posts.filter(p => p.user === state.currentUser.username);
+            document.getElementById('post-count').innerText = myPosts.length;
+
+            if (myPosts.length === 0) {
+                grid.innerHTML = `<div class="col-span-3 py-20 text-center text-gray-500">No posts yet.</div>`;
+            } else {
+                grid.innerHTML = myPosts.map(p => `
+                    <div class="aspect-square bg-zinc-900 relative group cursor-pointer overflow-hidden">
+                        <img src="${p.image}" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-6 transition-opacity">
+                            <span class="flex items-center gap-2 font-bold"><i data-lucide="heart" class="w-5 h-5 fill-white"></i> ${p.likes}</span>
+                            <span class="flex items-center gap-2 font-bold"><i data-lucide="message-circle" class="w-5 h-5 fill-white"></i> ${p.comments.length}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            lucide.createIcons();
+        }
+
+        // --- Interaction Handlers ---
+        function handleLike(postId) {
+            const post = state.posts.find(p => p.id === postId);
+            if (!post) return;
+
+            post.isLiked = !post.isLiked;
+            post.likes += post.isLiked ? 1 : -1;
+
+            if (post.isLiked) {
+                const heartAnim = document.getElementById(`heart-anim-${postId}`);
+                heartAnim.classList.remove('opacity-0');
+                heartAnim.classList.add('like-animation');
+                setTimeout(() => {
+                    heartAnim.classList.remove('like-animation');
+                    heartAnim.classList.add('opacity-0');
+                }, 450);
+            }
+
+            renderPosts();
+        }
+
+        function focusComment(postId) {
+            document.getElementById(`comment-input-${postId}`).focus();
+        }
+
+        function addComment(postId) {
+            const input = document.getElementById(`comment-input-${postId}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            const post = state.posts.find(p => p.id === postId);
+            post.comments.push({
+                user: state.currentUser.username,
+                text: text
+            });
+            input.value = '';
+            renderPosts();
+        }
+
+        // --- Upload Logic ---
+        let currentUploadImg = null;
+
+        function toggleUploadModal() {
+            const modal = document.getElementById('upload-modal');
+            const isHidden = modal.classList.toggle('hidden');
+            if(isHidden) resetUpload();
+        }
+
+        const fileInput = document.getElementById('file-input');
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    currentUploadImg = event.target.result;
+                    document.getElementById('upload-preview').src = currentUploadImg;
+                    document.getElementById('upload-label').classList.add('hidden');
+                    document.getElementById('preview-container').classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('share-btn').addEventListener('click', function() {
+            const caption = document.getElementById('caption-input').value;
+            if (!currentUploadImg) return;
+
+            const newPost = {
+                id: Date.now(),
+                user: state.currentUser.username,
+                avatar: state.currentUser.avatar,
+                image: currentUploadImg,
+                likes: 0,
+                caption: caption || 'New post!',
+                comments: [],
+                isLiked: false
+            };
+
+            state.posts.unshift(newPost);
+            toggleUploadModal();
+            showView('feed');
+            renderPosts();
+        });
+
+        function resetUpload() {
+            currentUploadImg = null;
+            document.getElementById('file-input').value = '';
+            document.getElementById('caption-input').value = '';
+            document.getElementById('upload-label').classList.remove('hidden');
+            document.getElementById('preview-container').classList.add('hidden');
+        }
+
+
+    function toggleTheme(){
+    document.body.classList.toggle("bg-black");
+    document.body.classList.toggle("text-white");
+}
+let lastTap = 0;
+
+function doubleTapLike(postId){
+    const currentTime = new Date().getTime();
+    const tapLength = currentTime - lastTap;
+
+    if (tapLength < 300 && tapLength > 0){
+        handleLike(postId);
+    }
+
+    lastTap = currentTime;
+}
+
+        window.onload = init;
+    </script>
+</body>
+</html>
